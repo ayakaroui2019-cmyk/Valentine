@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>💘 For Asma</title>
+<style>
+  body{
+    height:100vh; margin:0;
+    display:flex; align-items:center; justify-content:center;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    background: radial-gradient(circle at top, #ffd1dc, #fff);
+    overflow:hidden;
+  }
+
+  .box{
+    width:min(420px, 92vw);
+    background: rgba(255,255,255,.92);
+    border: 1px solid #ffd1dc;
+    border-radius: 24px;
+    padding: 28px 20px;
+    text-align:center;
+    box-shadow: 0 14px 45px rgba(0,0,0,.10);
+    position: relative;
+  }
+
+  .sparkle{
+    position:absolute; inset:-40px;
+    background:
+      radial-gradient(#ff4d6d 18%, transparent 19%) 0 0/28px 28px,
+      radial-gradient(#ff8fab 18%, transparent 19%) 14px 14px/28px 28px;
+    opacity:.10;
+    pointer-events:none;
+    transform: rotate(-6deg);
+  }
+
+  h1{ margin:0 0 8px; color:#ff2d55; font-size:28px; }
+  p{ margin:10px 0; color:#333; line-height:1.45; }
+
+  .question{
+    font-size:22px;
+    margin:14px 0 6px;
+  }
+
+  .btnRow{
+    margin-top:14px;
+    display:flex;
+    justify-content:center;
+    gap:14px;
+    flex-wrap:wrap;
+    position: relative;
+    height: 90px; /* a bit more room */
+  }
+
+  button{
+    padding:12px 20px;
+    border:none;
+    border-radius:999px;
+    font-size:18px;
+    font-weight:700;
+    cursor:pointer;
+    user-select:none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  #yes{
+    background:#ff2d55;
+    color:white;
+    box-shadow: 0 10px 20px rgba(255,45,85,.25);
+    transition: transform .12s ease;
+  }
+  #yes:active{ transform: scale(0.98); }
+
+  #no{
+    background:#f2f2f2;
+    color:#333;
+    position:absolute;
+    left: 52%;
+    top: 8px;
+    transform: translateX(-50%);
+    /* FAST movement */
+    transition: left 0.03s linear, top 0.03s linear;
+    will-change: left, top;
+  }
+
+  .result{
+    display:none;
+    margin-top:18px;
+    padding:14px;
+    border-radius:18px;
+    background:#fff0f6;
+    border:1px solid #ffd1dc;
+  }
+
+  .result img{
+    width:min(240px, 80%);
+    border-radius:16px;
+    display:block;
+    margin: 0 auto 10px;
+  }
+
+  .result .big{
+    font-size:20px;
+    color:#ff2d55;
+    margin:6px 0 4px;
+    font-weight:800;
+  }
+  .result .small{
+    margin:0;
+    color:#444;
+    font-size:15px;
+  }
+
+  .footer{
+    margin-top:12px;
+    font-size:12px;
+    opacity:.7;
+  }
+
+  /* floating hearts */
+  .heart {
+    position: fixed;
+    top: -5vh;
+    font-size: 22px;
+    pointer-events: none;
+    animation: fall 1.9s linear forwards;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,.12));
+  }
+  @keyframes fall {
+    to { transform: translate(var(--dx), 110vh) rotate(var(--rot)); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="box" id="box">
+  <div class="sparkle"></div>
+
+  <h1>Hey Asma 💖</h1>
+  <div class="question">Will you be my Valentine? 🌹</div>
+
+  <div class="btnRow" id="btnRow">
+    <button id="yes">YES 💘</button>
+    <button id="no">NO 🙈</button>
+  </div>
+
+  <div class="result" id="result">
+    <img src="https://media.giphy.com/media/MDJ9IbxxvDUQM/giphy.gif" alt="Happy GIF">
+    <div class="big">YAAAAY!! 😍💞</div>
+    <p class="small">You just made me the happiest person ever. ❤️✨</p>
+  </div>
+
+  <div class="footer">Made with ❤️ just for you habibi </div>
+</div>
+
+<script>
+  const noBtn = document.getElementById("no");
+  const yesBtn = document.getElementById("yes");
+  const btnRow = document.getElementById("btnRow");
+  const result = document.getElementById("result");
+
+  // ---- helpers
+  function clamp(v, min, max){ return Math.max(min, Math.min(max, v)); }
+
+  function setNoPos(x, y){
+    noBtn.style.left = x + "px";
+    noBtn.style.top  = y + "px";
+    noBtn.style.transform = "none";
+  }
+
+  function moveNoButtonFarFromYes(){
+    const rowRect = btnRow.getBoundingClientRect();
+    const yesRect = yesBtn.getBoundingClientRect();
+
+    const maxX = rowRect.width  - noBtn.offsetWidth;
+    const maxY = rowRect.height - noBtn.offsetHeight;
+
+    // centers of YES (in viewport coords)
+    const yesCx = yesRect.left + yesRect.width/2;
+    const yesCy = yesRect.top  + yesRect.height/2;
+
+    let x = 0, y = 0, tries = 0;
+
+    // pick a spot with strong minimum distance from YES
+    const MIN_DIST = 170; // bigger = farther
+
+    while(tries < 40){
+      const rx = Math.random() * maxX;
+      const ry = Math.random() * maxY;
+
+      // NO center (viewport coords)
+      const noCx = rowRect.left + rx + noBtn.offsetWidth/2;
+      const noCy = rowRect.top  + ry + noBtn.offsetHeight/2;
+
+      const dist = Math.hypot(noCx - yesCx, noCy - yesCy);
+      if(dist >= MIN_DIST){
+        x = rx; y = ry;
+        break;
+      }
+      tries++;
+      x = rx; y = ry; // fallback to last pick
+    }
+
+    setNoPos(x, y);
+  }
+
+  // ---- make it RUN even before hover: if cursor gets close, it escapes
+  function handleProximity(e){
+    const rowRect = btnRow.getBoundingClientRect();
+    const noRect  = noBtn.getBoundingClientRect();
+
+    const mx = e.clientX;
+    const my = e.clientY;
+
+    // distance from mouse to NO center
+    const noCx = noRect.left + noRect.width/2;
+    const noCy = noRect.top  + noRect.height/2;
+    const d = Math.hypot(mx - noCx, my - noCy);
+
+    // if you come within this radius, it runs
+    if(d < 90){
+      moveNoButtonFarFromYes();
+    }
+  }
+
+  // Best events (works on mouse + trackpad + stylus)
+  noBtn.addEventListener("pointerenter", moveNoButtonFarFromYes);
+  noBtn.addEventListener("pointerdown", (e) => { e.preventDefault(); moveNoButtonFarFromYes(); });
+
+  // proximity detection
+  btnRow.addEventListener("pointermove", handleProximity);
+
+  // Mobile
+  noBtn.addEventListener("touchstart", (e) => { e.preventDefault(); moveNoButtonFarFromYes(); }, {passive:false});
+
+  // Hearts + sound (unchanged)
+  function spawnHearts(count=28){
+    const emojis = ["💖","💘","💗","💕","💞","✨","🌸","😍"];
+    for(let i=0;i<count;i++){
+      const h = document.createElement("div");
+      h.className = "heart";
+      h.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+      h.style.left = (Math.random()*100) + "vw";
+      h.style.setProperty("--dx", ((Math.random()*2-1)*160) + "px");
+      h.style.setProperty("--rot", ((Math.random()*2-1)*220) + "deg");
+      h.style.fontSize = (18 + Math.random()*22) + "px";
+      h.style.animationDuration = (1.4 + Math.random()*1.1) + "s";
+      document.body.appendChild(h);
+      setTimeout(()=>h.remove(), 2600);
+    }
+  }
+
+  function playYay(){
+    try{
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = "sine";
+      o.frequency.setValueAtTime(660, ctx.currentTime);
+      o.frequency.exponentialRampToValueAtTime(990, ctx.currentTime + 0.12);
+      o.frequency.exponentialRampToValueAtTime(740, ctx.currentTime + 0.24);
+      g.gain.setValueAtTime(0.0001, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.28);
+      o.connect(g); g.connect(ctx.destination);
+      o.start();
+      o.stop(ctx.currentTime + 0.3);
+    } catch(e) {}
+  }
+
+  yesBtn.addEventListener("click", () => {
+    playYay();
+    spawnHearts(40);
+
+    yesBtn.style.display = "none";
+    noBtn.style.display  = "none";
+    result.style.display = "block";
+  });
+
+  // Start
+  moveNoButtonFarFromYes();
+</script>
+
+</body>
+</html>
